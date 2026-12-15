@@ -118,10 +118,11 @@ export function initInteractables(projects) {
     lbNext.disabled = _lbIndex === _lbItems.length - 1;
     lbCapEl.textContent = item.label || '';
     if (item.src) {
+      lbImgEl.decoding = 'async';
       lbImgEl.src = item.src;
       lbImgEl.alt = item.label || '';
       lbImgEl.style.display = 'block';
-      lbPhEl.style.display  = 'none';
+      if (lbPhEl) lbPhEl.style.display = 'none';
     } else {
       lbImgEl.style.display = 'none';
       lbPhEl.style.display  = 'flex';
@@ -177,6 +178,7 @@ export function initInteractables(projects) {
     document.getElementById('modal-tag-text').textContent   = project.tag;
     document.getElementById('modal-title-text').textContent = project.title;
     document.getElementById('modal-year').textContent       = project.year;
+    
 
     /* Action buttons */
     const actionRow = document.getElementById('modal-action-row');
@@ -236,8 +238,8 @@ export function initInteractables(projects) {
       imagesEl.innerHTML = project.images.map((img, i) => `
         <div class="modal-bento-tile" id="bento-tile-${i}" data-index="${i}">
           ${img.src
-            ? `<img src="${img.src}" alt="${img.label || ''}" loading="lazy" />`
-            : `<div class="modal-bento-placeholder"><div style="font-size:1.6rem;opacity:.45;">🖼</div><div class="modal-bento-placeholder-label">${(img.label || '').toUpperCase()}</div></div>`
+            ? `<img src="${img.src}" alt="${img.label || ''}" loading="lazy" decoding="async" />`
+            : `<div class="modal-bento-placeholder">...</div>`
           }
           <div class="modal-bento-zoom-badge">click to enlarge</div>
         </div>`).join('');
@@ -275,7 +277,7 @@ export function initInteractables(projects) {
     if (project.sections && project.sections.length) {
       extraWrap.innerHTML = project.sections.map((s, si) => {
         const imgBlock = s.img
-          ? `<div class="modal-section-img-wrap" data-section-img="${si}"><img src="${s.img}" alt="${s.imgCaption || s.label}" style="object-position:${s.imgPosition || 'center center'};" />${s.imgCaption ? `<div class="modal-section-img-caption">${s.imgCaption}</div>` : ''}</div>`
+          ? `<div class="modal-section-img-wrap" data-section-img="${si}"><img src="${s.img}" alt="${s.imgCaption || s.label}" loading="lazy" decoding="async" style="object-position:${s.imgPosition || 'center center'};" />${s.imgCaption ? `<div class="modal-section-img-caption">${s.imgCaption}</div>` : ''}</div>`
           : '';
         return `<div style="margin-top:28px;"><div class="modal-divider"></div><div class="modal-section-label">${s.label}</div>${imgBlock}<p class="modal-text">${s.body}</p></div>`;
       }).join('');

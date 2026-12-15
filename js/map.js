@@ -52,7 +52,7 @@ export function initMap(locations) {
     });
   });
 
-  const zoomBehaviour = d3.zoom().scaleExtent([0.7, 14]).on('zoom', (event) => {
+  const zoomBehaviour = d3.zoom().scaleExtent([0.7, 40]).on('zoom', (event) => {
     const t = event.transform;
     mapG.attr('transform', t);
     mapG.selectAll('.pin-group').each(function () {
