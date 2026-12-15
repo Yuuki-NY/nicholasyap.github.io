@@ -730,9 +730,9 @@ section { padding: clamp(60px, 8vw, 100px) clamp(20px, 6vw, 80px); }
   display: flex; align-items: center; justify-content: center;
   font-size: 1.3rem;
 }
-.edu-degree { font-size: 0.98rem; font-weight: 600; color: var(--white); line-height: 1.35; }
-.edu-school { font-size: 0.84rem; color: var(--gold); font-weight: 500; }
-.edu-year { font-size: 0.73rem; font-family: var(--font-mono); color: var(--muted); }
+.edu-degree { font-size: 1.78rem; font-weight: 600; color: var(--white); line-height: 1.35; }
+.edu-school { font-size: 1.4rem; color: var(--gold); font-weight: 500; }
+.edu-year { font-size: 0.98rem; font-family: var(--font-mono); color: var(--muted); }
 
 /* ── RESUME CTA ── */
 #resume-cta {
