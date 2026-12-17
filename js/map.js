@@ -1,262 +1,222 @@
-/* ── INTERACTIVE D3 WORLD MAP & LOCATION TICKER MODULE ── */
+/* ── D3 + TOPOJSON INTERACTIVE WORLD MAP & LOCATION TICKER ── */
 
-export function initMap(locations) {
-  const LIVED_DOT_R = 8, VISITED_DOT_R = 5.5, STEM_H_LIVED = 22, STEM_H_VISITED = 16;
-
-  function getThemeColors() {
-    const styles = getComputedStyle(document.documentElement);
-    const isDark = document.documentElement.getAttribute('data-theme') === 'd2';
-    return {
-      livedCol:      isDark ? '#d49b35' : '#b52b3b',
-      visitedCol:    isDark ? '#2a8fa6' : '#0e6b7e',
-      labelLived:    isDark ? '#e3ae4b' : '#b52b3b',
-      labelVisited:  isDark ? '#4db6cc' : '#0e6b7e',
-      strokeWhite:   styles.getPropertyValue('--surface').trim() || '#faf6f0',
-      tooltipTitle:  styles.getPropertyValue('--white').trim() || '#1a1715',
-      tooltipMuted:  styles.getPropertyValue('--muted').trim() || '#675f56',
-      pillBg:        styles.getPropertyValue('--surface').trim() || '#faf6f0',
-      pillBorder:    styles.getPropertyValue('--border').trim() || '#d3c7b4',
-      canvasBg:      styles.getPropertyValue('--map-canvas-bg').trim() || '#ebe3d5',
-      countryFill:   styles.getPropertyValue('--map-country-fill').trim() || '#dcd1be',
-      countryStroke: styles.getPropertyValue('--map-country-stroke').trim() || '#b9ab94',
-      borderStroke:  styles.getPropertyValue('--map-border-stroke').trim() || '#9f8f76',
-      dotGrid:       styles.getPropertyValue('--map-dot-grid').trim() || 'rgba(14,107,126,0.24)',
-    };
-  }
-
-  let palette = getThemeColors();
-
-  const livedN   = locations.filter(l => l.type === 'lived').length;
-  const visitedN = locations.filter(l => l.type === 'visited').length;
-  const countEl  = document.getElementById('map-loc-count');
-  if (countEl) countEl.textContent = `${livedN} LIVED · ${visitedN} VISITED`;
-
-  function buildTickerItems(locs) {
-    return locs.map(loc =>
-      `<div class="ticker-item"><span class="ticker-dot ${loc.type}"></span><span class="ticker-name ${loc.type}">${loc.name}</span></div>`
-    ).join('');
-  }
-
-  const livedLocs   = locations.filter(l => l.type === 'lived');
-  const visitedLocs = locations.filter(l => l.type === 'visited');
-  const livedTrack   = document.getElementById('locTickerLived');
-  const visitedTrack = document.getElementById('locTickerVisited');
-  if (livedTrack)   livedTrack.innerHTML   = buildTickerItems([...livedLocs, ...livedLocs, ...livedLocs, ...livedLocs]);
-  if (visitedTrack) visitedTrack.innerHTML = buildTickerItems([...visitedLocs, ...visitedLocs]);
-
-  const outer   = document.getElementById('mapOuter');
-  const svgEl   = document.getElementById('map-d3-svg');
+export function initMap(locations = []) {
+  const outer = document.getElementById('mapOuter');
+  const svgEl = document.getElementById('map-d3-svg');
   const tooltip = document.getElementById('map-tooltip');
-  if (!outer || !svgEl || typeof d3 === 'undefined' || typeof topojson === 'undefined') return;
+  const countEl = document.getElementById('map-loc-count');
+  const zoomLabel = document.getElementById('mapZoomLabel');
+  const livedTrack = document.getElementById('locTickerLived');
+  const visitedTrack = document.getElementById('locTickerVisited');
 
-  const W = outer.clientWidth || 860, H = outer.clientHeight || 480;
-  const svg = d3.select(svgEl).attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
-  const bgRect = svg.append('rect').attr('width', W).attr('height', H).attr('fill', palette.canvasBg);
+  if (!outer || !svgEl || !window.d3 || !window.topojson) return;
 
-  const defs = svg.append('defs');
-  const pat  = defs.append('pattern').attr('id', 'pg').attr('width', 22).attr('height', 22).attr('patternUnits', 'userSpaceOnUse');
-  const gridCircle = pat.append('circle').attr('cx', 1).attr('cy', 1).attr('r', 0.85).attr('fill', palette.dotGrid);
-  svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'url(#pg)').attr('opacity', 0.9);
+  const VISITED_LABEL_ZOOM = 2.2;
 
-  const mapG       = svg.append('g').attr('class', 'map-g');
-  const projection = d3.geoMercator().scale(W / (2.2 * Math.PI)).center([0, 30]).translate([W / 2, H / 2]);
-  const pathGen    = d3.geoPath().projection(projection);
+  const livedCount = locations.filter((l) => l.type === 'lived').length;
+  const visitedCount = locations.filter((l) => l.type === 'visited').length;
+  if (countEl) countEl.textContent = `${livedCount} LIVED · ${visitedCount} VISITED`;
 
-  let windowScale = 1;
-  window.addEventListener('resize', () => {
-    const currentW = outer.clientWidth || 860;
-    windowScale = W / currentW;
-    const currentTransform = d3.zoomTransform(svgEl);
-    mapG.selectAll('.pin-group').each(function () {
-      const px = +this.getAttribute('data-px'), py = +this.getAttribute('data-py');
-      d3.select(this).attr('transform', `translate(${px},${py}) scale(${(1 / currentTransform.k) * windowScale})`);
+  const svg = window.d3.select(svgEl);
+  const width = outer.clientWidth || 960;
+  const height = outer.clientHeight || 460;
+  svg.attr('viewBox', `0 0 ${width} ${height}`);
+
+  const mapGroup = svg.append('g').attr('class', 'map-zoom-layer');
+
+  const projection = window.d3.geoNaturalEarth1()
+    .scale(width / 5.4)
+    .translate([width / 2, height / 1.85]);
+
+  const path = window.d3.geoPath().projection(projection);
+
+  const updatePinScalesAndLabels = (k) => {
+    const markerScale = 1 / Math.sqrt(k);
+    mapGroup.selectAll('.map-pin-marker').each(function () {
+      const el = window.d3.select(this);
+      const baseX = Number(el.attr('data-x'));
+      const baseY = Number(el.attr('data-y'));
+      el.attr('transform', `translate(${baseX}, ${baseY}) scale(${markerScale})`);
     });
+
+    mapGroup.selectAll('.map-pin-label-visited')
+      .classed('zoom-visible', k >= VISITED_LABEL_ZOOM);
+  };
+
+  const zoomBehavior = window.d3.zoom()
+    .scaleExtent([1, 10])
+    .translateExtent([[0, 0], [width, height]])
+    .on('zoom', (event) => {
+      mapGroup.attr('transform', event.transform);
+      const k = event.transform.k;
+      if (zoomLabel) zoomLabel.textContent = `ZOOM ${k.toFixed(1)}×`;
+      updatePinScalesAndLabels(k);
+    });
+
+  svg.call(zoomBehavior)
+    .on('wheel.zoom', function (event) {
+      event.preventDefault();
+    }, { passive: false });
+
+  document.getElementById('mapZoomIn')?.addEventListener('click', () => {
+    svg.transition().duration(220).call(zoomBehavior.scaleBy, 1.5);
   });
 
-  const zoomBehaviour = d3.zoom().scaleExtent([0.7, 40]).on('zoom', (event) => {
-    const t = event.transform;
-    mapG.attr('transform', t);
-    mapG.selectAll('.pin-group').each(function () {
-      const px = +this.getAttribute('data-px'), py = +this.getAttribute('data-py');
-      d3.select(this).attr('transform', `translate(${px},${py}) scale(${(1 / t.k) * windowScale})`);
-    });
-    const zl = document.getElementById('mapZoomLabel');
-    if (zl) zl.textContent = `ZOOM ${t.k.toFixed(1)}×`;
+  document.getElementById('mapZoomOut')?.addEventListener('click', () => {
+    svg.transition().duration(220).call(zoomBehavior.scaleBy, 0.67);
   });
 
-  d3.select(svgEl).call(zoomBehaviour).on('dblclick.zoom', null);
-  d3.select(outer).on('mousedown', () => outer.classList.add('grabbing')).on('mouseup', () => outer.classList.remove('grabbing'));
-
-  let mapHovered = false;
-  outer.addEventListener('mouseenter', () => { mapHovered = true; });
-  outer.addEventListener('mouseleave', () => { mapHovered = false; });
-  zoomBehaviour.filter(event => {
-    if (event.type === 'wheel') return mapHovered;
-    return !event.ctrlKey && !event.button;
+  document.getElementById('mapReset')?.addEventListener('click', () => {
+    svg.transition().duration(300).call(zoomBehavior.transform, window.d3.zoomIdentity);
   });
 
-  document.getElementById('mapZoomIn')?.addEventListener('click',  () => d3.select(svgEl).transition().duration(300).call(zoomBehaviour.scaleBy, 1.6));
-  document.getElementById('mapZoomOut')?.addEventListener('click', () => d3.select(svgEl).transition().duration(300).call(zoomBehaviour.scaleBy, 0.625));
-  document.getElementById('mapReset')?.addEventListener('click',   () => d3.select(svgEl).transition().duration(420).call(zoomBehaviour.transform, d3.zoomIdentity));
+  const graticule = window.d3.geoGraticule10();
+  mapGroup.append('path')
+    .datum(graticule)
+    .attr('class', 'map-graticule')
+    .attr('d', path);
 
-  function applyThemeToMap() {
-    palette = getThemeColors();
-    bgRect.attr('fill', palette.canvasBg);
-    gridCircle.attr('fill', palette.dotGrid);
-    mapG.selectAll('.countries path')
-      .attr('fill', palette.countryFill)
-      .attr('stroke', palette.countryStroke);
-    mapG.selectAll('.country-borders').attr('stroke', palette.borderStroke);
-    mapG.selectAll('.pin-group').each(function () {
-      const isLived = this.getAttribute('data-type') === 'lived';
-      const dotCol = isLived ? palette.livedCol : palette.visitedCol;
-      const lblCol = isLived ? palette.labelLived : palette.labelVisited;
-      d3.select(this).select('.pulse-ring').attr('stroke', dotCol);
-      d3.select(this).select('line').attr('stroke', dotCol);
-      d3.select(this).select('.pin-dot-circle').attr('fill', dotCol).attr('stroke', palette.strokeWhite);
-      d3.select(this).select('.pin-label rect').attr('fill', palette.pillBg).attr('stroke', palette.pillBorder);
-      d3.select(this).select('.pin-label text').attr('fill', lblCol);
-    });
-  }
-
-  document.addEventListener('portfolio:themechange', applyThemeToMap);
-
-  function drawPins() {
-    const LABEL_ZOOM_THRESHOLD = 6;
-    const visitedG = mapG.append('g').attr('class', 'pins-layer-visited');
-    const livedG   = mapG.append('g').attr('class', 'pins-layer-lived');
-
-    function buildPin(loc, parentG) {
-      const [px, py] = projection([loc.lon, loc.lat]);
-      if (px == null || py == null) return;
-
-      const isLived  = loc.type === 'lived';
-      const dotR     = isLived ? LIVED_DOT_R : VISITED_DOT_R;
-      const stemH    = isLived ? STEM_H_LIVED : STEM_H_VISITED;
-      const dotCol   = isLived ? palette.livedCol : palette.visitedCol;
-      const labelCol = isLived ? palette.labelLived : palette.labelVisited;
-
-      const g = parentG.append('g')
-        .attr('class', 'pin-group')
-        .attr('data-type', loc.type)
-        .attr('data-px', px)
-        .attr('data-py', py)
-        .attr('transform', `translate(${px},${py})`)
-        .style('cursor', 'pointer');
-
-      const ring = g.append('circle')
-        .attr('class', 'pulse-ring')
-        .attr('r', dotR * 1.8)
-        .attr('fill', 'none')
-        .attr('stroke', dotCol)
-        .attr('stroke-width', 1.4)
-        .attr('opacity', 0);
-
-      g.append('line')
-        .attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', stemH)
-        .attr('stroke', dotCol).attr('stroke-width', isLived ? 1.5 : 1.2).attr('opacity', 0.65);
-
-      g.append('circle')
-        .attr('class', 'pin-dot-circle')
-        .attr('r', dotR).attr('fill', dotCol).attr('stroke', palette.strokeWhite).attr('stroke-width', isLived ? 2 : 1.5);
-
-      const labelText = loc.name;
-      const approxW   = labelText.length * 7.5 + 18;
-      const pillH     = 22;
-      const labelG    = g.append('g')
-        .attr('class', isLived ? 'pin-label' : 'pin-label pin-label-visited')
-        .attr('transform', `translate(0,${stemH + 4})`)
-        .attr('opacity', isLived ? 1 : 0);
-
-      labelG.append('rect')
-        .attr('x', -approxW / 2).attr('y', 0).attr('width', approxW).attr('height', pillH)
-        .attr('rx', 4).attr('fill', palette.pillBg).attr('stroke', palette.pillBorder).attr('stroke-width', 0.8);
-
-      labelG.append('text')
-        .attr('x', 0).attr('y', pillH / 2 + 1.5)
-        .attr('text-anchor', 'middle').attr('dominant-baseline', 'middle')
-        .attr('fill', labelCol).attr('font-size', isLived ? '11px' : '9.5px')
-        .attr('font-family', 'IBM Plex Mono, monospace').attr('letter-spacing', '0.06em')
-        .text(labelText.toUpperCase());
-
-      let rafId = null;
-      function startPulse() {
-        let t0 = null;
-        function frame(ts) {
-          if (!t0) t0 = ts;
-          const p = ((ts - t0) % 1100) / 1100;
-          ring.attr('r', dotR * 1.8 + p * dotR * 2.2).attr('opacity', (1 - p) * 0.75);
-          rafId = requestAnimationFrame(frame);
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      function stopPulse() {
-        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-        ring.attr('opacity', 0);
-      }
-      function showTooltip() {
-        const cur = getThemeColors();
-        const curDot = isLived ? cur.livedCol : cur.visitedCol;
-        const curLbl = isLived ? cur.labelLived : cur.labelVisited;
-        const t       = d3.zoomTransform(svgEl);
-        const sx      = t.applyX(px), sy = t.applyY(py);
-        const svgW    = svgEl.getBoundingClientRect().width, svgH = svgEl.getBoundingClientRect().height;
-        const screenX = sx * (svgW / W);
-        const screenY = sy * (svgH / H) - (dotR + stemH) * (1 / t.k) * (svgH / H) - 12;
-        tooltip.innerHTML = `
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
-            <div style="width:8px;height:8px;border-radius:50%;background:${curDot};flex-shrink:0;"></div>
-            <span style="font-size:0.82rem;font-weight:600;color:${cur.tooltipTitle};">${loc.name}</span>
-          </div>
-          <div style="font-size:0.62rem;color:${curLbl};font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:5px;">${loc.type}</div>
-          <div style="font-size:0.78rem;color:${cur.tooltipMuted};line-height:1.5;">${loc.note}</div>`;
-        tooltip.style.left    = `${screenX}px`;
-        tooltip.style.top     = `${screenY}px`;
-        tooltip.style.opacity = '1';
-      }
-
-      g.on('mouseenter', () => {
-        startPulse();
-        showTooltip();
-        if (!isLived) labelG.interrupt().attr('opacity', 1);
-        g.select('.pin-dot-circle').transition().duration(120).attr('r', dotR * 1.25);
-      });
-      g.on('mouseleave', () => {
-        stopPulse();
-        tooltip.style.opacity = '0';
-        if (!isLived && d3.zoomTransform(svgEl).k < LABEL_ZOOM_THRESHOLD) {
-          labelG.transition().duration(200).attr('opacity', 0);
-        }
-        g.select('.pin-dot-circle').transition().duration(150).attr('r', dotR);
-      });
-      g.on('click', (e) => {
-        e.stopPropagation();
-        startPulse();
-        showTooltip();
-      });
-    }
-
-    locations.filter(l => l.type === 'visited').forEach(l => buildPin(l, visitedG));
-    locations.filter(l => l.type === 'lived').forEach(l => buildPin(l, livedG));
-
-    zoomBehaviour.on('zoom.labels', (event) => {
-      const show = event.transform.k >= LABEL_ZOOM_THRESHOLD;
-      mapG.selectAll('.pin-label-visited').transition().duration(180).attr('opacity', show ? 1 : 0);
-    });
-    svg.on('click', () => { tooltip.style.opacity = '0'; });
-  }
-
-  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-    .then(r => r.json())
-    .then(world => {
-      const countries = topojson.feature(world, world.objects.countries);
-      const borders   = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
-      mapG.append('g').attr('class', 'countries').selectAll('path')
-        .data(countries.features).enter().append('path')
-        .attr('d', pathGen).attr('fill', palette.countryFill).attr('stroke', palette.countryStroke).attr('stroke-width', 0.4);
-      mapG.append('path').datum(borders).attr('class', 'country-borders').attr('d', pathGen)
-        .attr('fill', 'none').attr('stroke', palette.borderStroke).attr('stroke-width', 0.25);
-      drawPins();
+  window.d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+    .then((world) => {
+      const countries = window.topojson.feature(world, world.objects.countries);
+      mapGroup.insert('g', ':first-child')
+        .attr('class', 'countries-group')
+        .selectAll('path')
+        .data(countries.features)
+        .join('path')
+        .attr('class', 'map-country')
+        .attr('d', path);
     })
-    .catch(() => drawPins());
+    .catch(() => {});
+
+  const pinsLayer = mapGroup.append('g').attr('class', 'pins-layer');
+
+  const showTooltip = (event, loc) => {
+    if (!tooltip) return;
+    tooltip.innerHTML = `
+      <div style="font-weight:600; color:var(--text); margin-bottom:2px;">${loc.name}</div>
+      <div style="color:var(--accent); font-size:0.66rem; text-transform:uppercase; margin-bottom:4px;">${loc.type}</div>
+      <div style="color:var(--text-muted); font-size:0.7rem; line-height:1.4;">${loc.note || ''}</div>
+    `;
+    tooltip.style.left = `${Math.min(window.innerWidth - 260, event.clientX + 14)}px`;
+    tooltip.style.top = `${Math.max(12, event.clientY - 14)}px`;
+    tooltip.classList.add('visible');
+  };
+
+  const hideTooltip = () => {
+    tooltip?.classList.remove('visible');
+  };
+
+  // Teardrop pin path with tip anchored at (0, 0)
+  const PIN_PATH = 'M 0 0 C -2.2 -4.2 -7.2 -8.4 -7.2 -13.2 A 7.2 7.2 0 1 1 7.2 -13.2 C 7.2 -8.4 2.2 -4.2 0 0 Z';
+
+  // Render visited first, then lived on top so lived pins stay easy to spot
+  const orderedLocations = [
+    ...locations.filter((l) => l.type !== 'lived'),
+    ...locations.filter((l) => l.type === 'lived')
+  ];
+
+  orderedLocations.forEach((loc) => {
+    if (typeof loc.lon !== 'number' || typeof loc.lat !== 'number') return;
+    const projected = projection([loc.lon, loc.lat]);
+    if (!projected) return;
+    const [cx, cy] = projected;
+    const isLived = loc.type === 'lived';
+
+    const g = pinsLayer.append('g')
+      .attr('class', 'map-pin-group');
+
+    const pulse = g.append('circle')
+      .attr('class', 'map-pulse-ring')
+      .attr('cx', cx)
+      .attr('cy', cy - 11)
+      .attr('r', 5)
+      .style('opacity', 0);
+
+    const triggerPulse = () => {
+      pulse.interrupt()
+        .attr('r', 5)
+        .style('opacity', 0.85)
+        .transition()
+        .duration(850)
+        .attr('r', 17)
+        .style('opacity', 0);
+    };
+
+    const marker = g.append('g')
+      .attr('class', 'map-pin-marker')
+      .attr('data-x', cx)
+      .attr('data-y', cy)
+      .attr('transform', `translate(${cx}, ${cy}) scale(1)`);
+
+    marker.append('path')
+      .attr('d', PIN_PATH)
+      .attr('class', isLived ? 'map-pin-lived' : 'map-pin-visited');
+
+    marker.append('circle')
+      .attr('cx', 0)
+      .attr('cy', -13.2)
+      .attr('r', 2.3)
+      .attr('class', 'map-pin-core');
+
+    const label = g.append('text')
+      .attr('class', isLived ? 'map-pin-label map-pin-label-lived' : 'map-pin-label map-pin-label-visited')
+      .attr('x', cx + 8)
+      .attr('y', cy - 10)
+      .text(loc.name.split(',')[0]);
+
+    const onEnter = function (event) {
+      triggerPulse();
+      showTooltip(event, loc);
+      if (!isLived) label.classed('hover-visible', true);
+    };
+
+    const onLeave = function () {
+      hideTooltip();
+      if (!isLived) label.classed('hover-visible', false);
+    };
+
+    marker
+      .on('mouseenter', onEnter)
+      .on('mousemove', function (event) {
+        showTooltip(event, loc);
+      })
+      .on('mouseleave', onLeave)
+      .on('click', function (event) {
+        triggerPulse();
+        showTooltip(event, loc);
+        if (!isLived) label.classed('hover-visible', true);
+      });
+  });
+
+  updatePinScalesAndLabels(1);
+
+  const buildTickerRow = (container, items) => {
+    if (!container || !items.length) return;
+    const doubled = [...items, ...items];
+    container.innerHTML = doubled.map((loc) => `
+      <span class="loc-pill" data-lon="${loc.lon}" data-lat="${loc.lat}">
+        <span class="${loc.type === 'lived' ? 'legend-dot-lived' : 'legend-dot-visited'}"></span>
+        <span>${loc.name}</span>
+      </span>
+    `).join('');
+
+    container.querySelectorAll('.loc-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const lon = Number(pill.dataset.lon);
+        const lat = Number(pill.dataset.lat);
+        const pt = projection([lon, lat]);
+        if (!pt) return;
+        const scale = 3.0;
+        const tx = width / 2 - pt[0] * scale;
+        const ty = height / 2 - pt[1] * scale;
+        svg.transition()
+          .duration(550)
+          .call(zoomBehavior.transform, window.d3.zoomIdentity.translate(tx, ty).scale(scale));
+      });
+    });
+  };
+
+  buildTickerRow(livedTrack, locations.filter((l) => l.type === 'lived'));
+  buildTickerRow(visitedTrack, locations.filter((l) => l.type === 'visited'));
 }

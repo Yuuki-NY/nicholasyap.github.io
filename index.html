@@ -1,20 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="l5">
+<html lang="en" data-theme="l5-light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio | Nicholas Yap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Standardized Stylesheets -->
   <link rel="stylesheet" href="styles/format.css" />
   <link rel="stylesheet" href="styles/interactables.css" />
 </head>
 <body>
 
-<!-- GLOBAL CENTERING WRAPPER -->
 <div class="page-wrapper">
 
   <!-- KEYBOARD SHORTCUT TOAST -->
@@ -22,41 +20,32 @@
     Press <kbd>1</kbd>–<kbd>5</kbd> to jump sections &nbsp;·&nbsp; <kbd>R</kbd> for Resume &nbsp;·&nbsp; <kbd>Esc</kbd> to top
   </div>
 
-  <!-- FLOATING PILL NAV (NO NY BADGE + L5/D2 THEME TOGGLE) -->
-  <nav id="main-nav" aria-label="Primary navigation">
-    <a class="nav-logo" href="#hero">Nicholas Yap</a>
-    <ul class="nav-links">
-      <li><a href="#projects"    data-section="projects">Work</a></li>
-      <li><a href="#about"       data-section="about">About</a></li>
-      <li><a href="#experience"  data-section="experience">Experience</a></li>
-      <li><a href="#map-section" data-section="map-section">Map</a></li>
-      <li><a href="#resume-cta"  data-section="resume-cta">Contact</a></li>
-    </ul>
-    <button
-      type="button"
-      class="theme-toggle"
-      id="theme-toggle-btn"
-      role="switch"
-      aria-checked="false"
-      aria-label="Toggle between L5 Light and D2 Dark colour schemes"
-      title="Switch between L5 Light and D2 Dark"
-    >
-      <span class="theme-toggle-label" id="theme-toggle-label">L5 LIGHT</span>
-      <span class="theme-toggle-track" aria-hidden="true">
-        <span class="theme-toggle-thumb"></span>
-      </span>
-    </button>
-  </nav>
+  <!-- FLOATING PILL NAV (NO NY BADGE) -->
+  <div class="nav-wrap">
+    <nav class="floating-nav" id="main-nav" aria-label="Primary navigation">
+      <a class="nav-brand" href="#hero">Nicholas Yap</a>
+      <ul class="nav-links">
+        <li><a href="#projects"    data-section="projects">Work</a></li>
+        <li><a href="#about"       data-section="about">About</a></li>
+        <li><a href="#experience"  data-section="experience">Experience</a></li>
+        <li><a href="#map-section" data-section="map-section">Map</a></li>
+        <li><a href="#education"   data-section="education">Education</a></li>
+      </ul>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between L5 Light and D2 Dark theme">
+        <span class="status-dot"></span>
+        <span id="theme-label">L5 Light</span>
+      </button>
+    </nav>
+  </div>
 
-  <!-- 1. HERO -->
+  <!-- HERO -->
   <section id="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-noise"></div>
     <div class="hero-content">
       <div class="hero-left">
-        <div class="hero-badge">Available for Opportunities</div>
-        <h1 class="hero-headline">Mechanical Engineering Graduate</h1>
-        <p class="hero-subheadline">Specialized in Mechatronics</p>
+        <div class="hero-badge"><span class="status-dot"></span> Available for Opportunities</div>
+        <h1 class="hero-headline">
+          Mechanical Engineering Graduate in <em>Mechatronics</em>.
+        </h1>
       </div>
       <div class="hero-right">
         <p class="hero-bio">
@@ -64,43 +53,69 @@
         </p>
         <div class="hero-btn-row">
           <a class="btn-primary" href="#projects">
-            <span class="arrow" style="font-size:0.8rem;">↓</span>
+            <span class="arrow">↓</span>
             Explore Projects
           </a>
           <a class="btn-secondary" href="#about">Get to know me →</a>
         </div>
       </div>
     </div>
-    <div class="hero-nameplate">
-      <div class="hero-nameplate-text">Nicholas Yap</div>
-    </div>
-    <div class="hero-scroll-indicator" aria-hidden="true">
-      <div class="scroll-indicator-line"></div>
-      <span class="scroll-indicator-text">Scroll</span>
+
+    <div class="hero-bench-row">
+      <div class="hero-nameplate">
+        <div class="hero-nameplate-label">INDEX 00 · IDENTITY</div>
+        <div class="hero-nameplate-text">Nicholas Yap</div>
+      </div>
+      <figure class="bench-photo-card">
+        <div class="media-slot">
+          <img src="images/aboutme-00.jpg" alt="Nicholas Yap hardware and bench preview" loading="eager" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-missing')" />
+          <div class="media-fallback">
+            <span class="media-fallback-title">PLACEHOLDER ASSET</span>
+            <code class="media-fallback-path">images/aboutme-00.jpg</code>
+          </div>
+        </div>
+        <figcaption class="bench-caption">
+          <span>FIG 01 · BENCH PREVIEW</span>
+          <span>A+D+E</span>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- 2. FILTERED PROJECT INDEX (Rendered dynamically from data/portfolio-data.js) -->
+  <!-- FILTERED PROJECT INDEX (Rendered dynamically from data/portfolio-data.js) -->
   <section id="projects">
     <div class="projects-header">
       <div>
-        <div class="section-eyebrow reveal">Portfolio Index</div>
-        <h2 class="section-title reveal reveal-delay-1">Featured Projects</h2>
+        <div class="section-eyebrow reveal">01 / Portfolio Index</div>
+        <h2 class="section-title reveal reveal-delay-1">Featured <em>Projects</em></h2>
       </div>
-      <p class="projects-hint reveal reveal-delay-2">Filter by discipline · Click any card for blueprints</p>
+      <div class="filter-bar reveal reveal-delay-2" id="project-filter-bar" role="group" aria-label="Filter projects by discipline"></div>
     </div>
-
-    <div class="project-index-bar reveal reveal-delay-1" id="project-index-filters" role="tablist" aria-label="Filter projects by discipline"></div>
 
     <div class="bento-grid" id="projects-grid"></div>
   </section>
 
-  <!-- 3. ABOUT (PORTRAIT & MINI-BIO) -->
+  <!-- ABOUT (PORTRAIT & MINI-BIO) -->
   <section id="about">
     <div class="about-grid">
+      <div class="about-images reveal reveal-delay-1">
+        <figure class="bench-photo-card">
+          <div class="media-slot">
+            <img src="images/aboutme-00.jpg" alt="Portrait of Nicholas Yap" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-missing')" />
+            <div class="media-fallback">
+              <span class="media-fallback-title">PORTRAIT PLACEHOLDER</span>
+              <code class="media-fallback-path">images/aboutme-00.jpg</code>
+            </div>
+          </div>
+          <figcaption class="bench-caption">
+            <span>FIG 02 · PORTRAIT &amp; MINI-BIO</span>
+            <span>IMAGES/ABOUTME-00.JPG</span>
+          </figcaption>
+        </figure>
+      </div>
       <div class="about-left">
-        <div class="section-eyebrow reveal">About</div>
-        <h2 class="section-title reveal reveal-delay-1">A Little About Me</h2>
+        <div class="section-eyebrow reveal">02 / About</div>
+        <h2 class="section-title reveal reveal-delay-1">A Little <em>About Me</em></h2>
         <p class="about-body reveal reveal-delay-2">
           I'm a Mechatronics Engineering graduate driven by my love for "cool tech" and have a habit of throwing myself headfirst into the chaos of mechanical design and complex, integrated systems. I thrive in the trenches of development and persistent iteration, whether that means tuning a PID controller at 2am or CADing a chassis that has to survive a dozen falls.<br><br>Off the clock, you can find me unwinding with some fast-paced badminton rallies, diving into video games, or satisfying my inner foodie and love for exploration throughout my travels.
         </p>
@@ -111,23 +126,18 @@
           <div class="chip"><span class="chip-dot"></span> Prototyping</div>
         </div>
         <div class="about-cta reveal reveal-delay-4">
-          <a class="btn-primary" href="#projects">Projects →</a>
+          <a class="btn-primary" href="#experience">Experience →</a>
           <a class="btn-secondary" href="#resume-cta">Get in Touch</a>
-        </div>
-      </div>
-      <div class="about-images reveal reveal-delay-2">
-        <div class="about-img-card">
-          <img src="images/aboutme-00.jpg" alt="About Nicholas Yap" loading="lazy" />
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. EXPERIENCE (Rendered dynamically from data/portfolio-data.js) -->
+  <!-- EXPERIENCE (Rendered dynamically from data/portfolio-data.js) -->
   <section id="experience">
     <div class="exp-grid">
       <div class="exp-left reveal">
-        <div class="section-eyebrow">Career</div>
+        <div class="section-eyebrow">03 / Career</div>
         <h2 class="section-title">Experience</h2>
         <div class="exp-tabs" id="exp-tabs" role="tablist"></div>
       </div>
@@ -136,12 +146,12 @@
     </div>
   </section>
 
-  <!-- 5. WORLD MAP SECTION -->
+  <!-- MAP SECTION -->
   <section id="map-section">
     <div class="map-container-wrapper">
       <div class="map-label-row">
-        <div class="section-eyebrow reveal" style="justify-content: center; margin-bottom: 8px;">Global Perspective</div>
-        <h2 class="map-heading reveal">Places I've Lived &amp; Explored</h2>
+        <div class="section-eyebrow reveal" style="justify-content: center; margin-bottom: 8px;">04 / Global Perspective</div>
+        <h2 class="map-heading reveal">Places I've Lived &amp; <em>Explored</em></h2>
         <div class="map-sub">SCROLL TO ZOOM &nbsp;·&nbsp; DRAG TO PAN &nbsp;·&nbsp; HOVER PINS FOR DETAILS</div>
       </div>
       <div class="map-outer" id="mapOuter">
@@ -175,11 +185,11 @@
     </div>
   </div>
 
-  <!-- 6. EDUCATION -->
+  <!-- EDUCATION -->
   <section id="education">
-    <div class="section-eyebrow reveal">Background</div>
+    <div class="section-eyebrow reveal">05 / Background</div>
     <h2 class="section-title reveal reveal-delay-1">Education</h2>
-    <div class="edu-grid" style="grid-template-columns: repeat(2, 1fr);">
+    <div class="edu-grid">
       <div class="edu-card reveal reveal-delay-1">
         <div class="edu-icon">🎓</div>
         <div class="edu-degree">BASc, Mechanical Engineering - Mechatronics Specialization</div>
@@ -195,7 +205,7 @@
     </div>
   </section>
 
-  <!-- 7. RESUME CTA -->
+  <!-- RESUME CTA -->
   <section id="resume-cta">
     <div class="cta-super reveal">Let's Build Something</div>
     <h2 class="cta-heading reveal reveal-delay-1">Building<br />for <em>fun!</em></h2>
@@ -206,7 +216,7 @@
     </div>
   </section>
 
-  <!-- 8. FOOTER -->
+  <!-- FOOTER -->
   <footer>
     <div class="footer-copy">© 2026 Nicholas Yap</div>
     <div class="footer-links">
@@ -254,6 +264,8 @@
 
     <div class="modal-section-label">Motivation</div>
     <p class="modal-text" id="modal-motivation"></p>
+
+    <div id="modal-extra-sections"></div>
 
     <!-- STL 3D VIEWER -->
     <div id="modal-stl-wrap" style="display:none;">
@@ -325,7 +337,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-<!-- Modular Application Entry Point -->
+<!-- Modular ES Module Entry Point -->
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
