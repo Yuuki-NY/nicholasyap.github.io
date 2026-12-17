@@ -1,6 +1,24 @@
-/* ── INTERACTABLES: CARDS, MODAL, LIGHTBOX, EXPERIENCE TABS & SLIDESHOWS ── */
+/* ── INTERACTABLES: DISCIPLINE FILTER, CARDS, MODAL, LIGHTBOX, EXPERIENCE TABS & SLIDESHOWS ── */
 
 import { initSTLViewer, destroySTLViewer } from './stl-viewer.js';
+
+/* ── RENDER DISCIPLINE FILTER BUTTONS ── */
+export function renderDisciplineIndex(disciplines, activeDiscipline = 'ALL') {
+  const bar = document.getElementById('project-index-filters');
+  if (!bar) return;
+
+  bar.innerHTML = disciplines.map(disc => {
+    const isActive = disc === activeDiscipline;
+    return `
+      <button
+        type="button"
+        class="index-filter-btn${isActive ? ' active' : ''}"
+        role="tab"
+        aria-selected="${isActive ? 'true' : 'false'}"
+        data-discipline="${disc}"
+      >${disc}</button>`;
+  }).join('');
+}
 
 /* ── RENDER PROJECT CARDS FROM DATA ── */
 export function renderProjectCards(projects) {
@@ -9,15 +27,15 @@ export function renderProjectCards(projects) {
 
   grid.innerHTML = projects.map(p => {
     const delayClass = p.cardRevealDelay ? ` ${p.cardRevealDelay}` : '';
-    const bgClass    = p.cardBgClass ? ` ${p.cardBgClass}` : '';
-    const imgStyle   = p.cardImg
+    const disciplinesAttr = (p.disciplines || []).join(',');
+    const imgStyle = p.cardImg
       ? `style="background-image:url('${p.cardImg}');background-size:cover;background-position:${p.cardImgPosition || 'center'};"`
       : '';
-    const specsHtml  = (p.cardSpecs || []).map(s => `<span class="spec-pill">${s}</span>`).join('');
+    const specsHtml = (p.cardSpecs || []).map(s => `<span class="spec-pill">${s}</span>`).join('');
 
     return `
-      <div class="project-card reveal${delayClass}" tabindex="0" data-project="${p.id}">
-        <div class="project-card-img${bgClass}" ${imgStyle}>
+      <div class="project-card reveal${delayClass}" tabindex="0" data-project="${p.id}" data-disciplines="${disciplinesAttr}">
+        <div class="project-card-img" ${imgStyle}>
           <div class="card-tag"><span class="card-tag-dot"></span> ${p.tag}</div>
         </div>
         <div class="hover-reveal">
@@ -36,6 +54,35 @@ export function renderProjectCards(projects) {
         </div>
       </div>`;
   }).join('');
+}
+
+/* ── FILTER PROJECT CARDS BY DISCIPLINE ── */
+export function initDisciplineFilter() {
+  const bar  = document.getElementById('project-index-filters');
+  const grid = document.getElementById('projects-grid');
+  if (!bar || !grid) return;
+
+  bar.addEventListener('click', (e) => {
+    const btn = e.target.closest('.index-filter-btn');
+    if (!btn) return;
+
+    const selected = btn.dataset.discipline;
+    bar.querySelectorAll('.index-filter-btn').forEach(b => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    const isFiltered = selected !== 'ALL';
+    grid.classList.toggle('filtered-grid', isFiltered);
+
+    grid.querySelectorAll('.project-card').forEach(card => {
+      const list = (card.dataset.disciplines || '').split(',').map(s => s.trim());
+      const matches = !isFiltered || list.includes(selected);
+      card.style.display = matches ? '' : 'none';
+      if (matches) card.classList.add('visible');
+    });
+  });
 }
 
 /* ── RENDER EXPERIENCE TABS & PANELS FROM DATA ── */
@@ -178,9 +225,7 @@ export function initInteractables(projects) {
     document.getElementById('modal-tag-text').textContent   = project.tag;
     document.getElementById('modal-title-text').textContent = project.title;
     document.getElementById('modal-year').textContent       = project.year;
-    
 
-    /* Action buttons */
     const actionRow = document.getElementById('modal-action-row');
     actionRow.innerHTML = '';
     if (project.links && project.links.length) {
@@ -200,7 +245,6 @@ export function initInteractables(projects) {
     shareBtn.addEventListener('click', () => { navigator.clipboard?.writeText(window.location.href).catch(() => {}); });
     actionRow.appendChild(shareBtn);
 
-    /* Meta strip */
     const metaEl = document.getElementById('modal-meta');
     if (project.meta) {
       const m = project.meta;
@@ -222,14 +266,11 @@ export function initInteractables(projects) {
       metaEl.style.display = 'none';
     }
 
-    /* Overview & Motivation */
     document.getElementById('modal-overview').innerHTML   = project.overview;
     document.getElementById('modal-motivation').innerHTML = project.motivation;
 
-    /* 3D STL Viewer */
     initSTLViewer(project);
 
-    /* Gallery */
     const imagesWrap = document.getElementById('modal-images-wrap');
     const imagesEl   = document.getElementById('modal-images');
     if (project.images && project.images.length) {
@@ -267,7 +308,6 @@ export function initInteractables(projects) {
       imagesWrap.style.display = 'none';
     }
 
-    /* Extra Sections */
     let extraWrap = document.getElementById('modal-extra-sections');
     if (!extraWrap) {
       extraWrap = document.createElement('div');
@@ -291,7 +331,6 @@ export function initInteractables(projects) {
       extraWrap.innerHTML = '';
     }
 
-    /* Video */
     const videoWrap = document.getElementById('modal-video-wrap');
     const videoEl   = document.getElementById('modal-video');
     if (project.video) {
@@ -307,7 +346,6 @@ export function initInteractables(projects) {
       videoWrap.style.display = 'none';
     }
 
-    /* Tags */
     const tagsWrap = document.getElementById('modal-tags-wrap');
     const tagsEl   = document.getElementById('modal-tags');
     if (project.tags && project.tags.length) {
@@ -317,7 +355,6 @@ export function initInteractables(projects) {
       tagsWrap.style.display = 'none';
     }
 
-    /* Links */
     const linksWrap = document.getElementById('modal-links-wrap');
     const linksEl   = document.getElementById('modal-links');
     if (project.links && project.links.length) {
@@ -345,7 +382,6 @@ export function initInteractables(projects) {
     destroySTLViewer();
   }
 
-  /* Wire Project Cards */
   document.querySelectorAll('.project-card').forEach((card) => {
     const pid     = card.dataset.project;
     const project = projects.find(p => p.id === pid);
@@ -354,7 +390,6 @@ export function initInteractables(projects) {
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(project); } });
   });
 
-  /* Modal Close Handlers */
   closeBtn.addEventListener('click', closeModal);
   backdrop.addEventListener('click', closeModal);
   document.addEventListener('keydown', (e) => {
@@ -371,7 +406,6 @@ export function initInteractables(projects) {
     if (dy > 80 && modal.scrollTop === 0) closeModal();
   }, { passive: true });
 
-  /* Cross-Link Routing Inside Modal */
   modal.addEventListener('click', (e) => {
     const crossLink = e.target.closest('.modal-cross-link');
     if (crossLink) {
@@ -382,7 +416,6 @@ export function initInteractables(projects) {
     }
   });
 
-  /* Experience Tabs */
   document.querySelectorAll('.exp-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       const targetPanelId = tab.dataset.panel;
@@ -398,7 +431,6 @@ export function initInteractables(projects) {
     });
   });
 
-  /* Experience Slideshows */
   document.querySelectorAll('[data-slideshow]').forEach(slideshow => {
     const track   = slideshow.querySelector('.exp-slides-track');
     const slides  = slideshow.querySelectorAll('.exp-slide');
@@ -438,10 +470,9 @@ export function initInteractables(projects) {
     goTo(0);
   });
 
-  /* Keyboard Shortcuts & Scroll-To-Top */
   const shortcutMap = {
-    '1': '#about',
-    '2': '#projects',
+    '1': '#projects',
+    '2': '#about',
     '3': '#experience',
     '4': '#map-section',
     '5': '#resume-cta',

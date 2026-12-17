@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="l5">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio | Nicholas Yap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Standardized Stylesheets -->
   <link rel="stylesheet" href="styles/format.css" />
@@ -22,22 +22,33 @@
     Press <kbd>1</kbd>–<kbd>5</kbd> to jump sections &nbsp;·&nbsp; <kbd>R</kbd> for Resume &nbsp;·&nbsp; <kbd>Esc</kbd> to top
   </div>
 
-  <!-- NAV -->
-  <nav id="main-nav">
-    <a class="nav-logo" href="#hero">
-      <div class="nav-logo-icon">NY</div>
-      Nicholas Yap
-    </a>
+  <!-- FLOATING PILL NAV (NO NY BADGE + L5/D2 THEME TOGGLE) -->
+  <nav id="main-nav" aria-label="Primary navigation">
+    <a class="nav-logo" href="#hero">Nicholas Yap</a>
     <ul class="nav-links">
-      <li><a href="#about"       data-section="about">About</a></li>
       <li><a href="#projects"    data-section="projects">Work</a></li>
+      <li><a href="#about"       data-section="about">About</a></li>
       <li><a href="#experience"  data-section="experience">Experience</a></li>
       <li><a href="#map-section" data-section="map-section">Map</a></li>
       <li><a href="#resume-cta"  data-section="resume-cta">Contact</a></li>
     </ul>
+    <button
+      type="button"
+      class="theme-toggle"
+      id="theme-toggle-btn"
+      role="switch"
+      aria-checked="false"
+      aria-label="Toggle between L5 Light and D2 Dark colour schemes"
+      title="Switch between L5 Light and D2 Dark"
+    >
+      <span class="theme-toggle-label" id="theme-toggle-label">L5 LIGHT</span>
+      <span class="theme-toggle-track" aria-hidden="true">
+        <span class="theme-toggle-thumb"></span>
+      </span>
+    </button>
   </nav>
 
-  <!-- HERO -->
+  <!-- 1. HERO -->
   <section id="hero">
     <div class="hero-bg"></div>
     <div class="hero-noise"></div>
@@ -69,7 +80,22 @@
     </div>
   </section>
 
-  <!-- ABOUT -->
+  <!-- 2. FILTERED PROJECT INDEX (Rendered dynamically from data/portfolio-data.js) -->
+  <section id="projects">
+    <div class="projects-header">
+      <div>
+        <div class="section-eyebrow reveal">Portfolio Index</div>
+        <h2 class="section-title reveal reveal-delay-1">Featured Projects</h2>
+      </div>
+      <p class="projects-hint reveal reveal-delay-2">Filter by discipline · Click any card for blueprints</p>
+    </div>
+
+    <div class="project-index-bar reveal reveal-delay-1" id="project-index-filters" role="tablist" aria-label="Filter projects by discipline"></div>
+
+    <div class="bento-grid" id="projects-grid"></div>
+  </section>
+
+  <!-- 3. ABOUT (PORTRAIT & MINI-BIO) -->
   <section id="about">
     <div class="about-grid">
       <div class="about-left">
@@ -97,20 +123,7 @@
     </div>
   </section>
 
-  <!-- PROJECTS (Rendered dynamically from data/portfolio-data.js) -->
-  <section id="projects">
-    <div class="projects-header">
-      <div>
-        <div class="section-eyebrow reveal">Portfolio</div>
-        <h2 class="section-title reveal reveal-delay-1">Featured Projects</h2>
-      </div>
-      <p class="projects-hint reveal reveal-delay-2">Hover cards for a quick preview<br>Click to open detailed blueprints</p>
-    </div>
-
-    <div class="bento-grid" id="projects-grid"></div>
-  </section>
-
-  <!-- EXPERIENCE (Rendered dynamically from data/portfolio-data.js) -->
+  <!-- 4. EXPERIENCE (Rendered dynamically from data/portfolio-data.js) -->
   <section id="experience">
     <div class="exp-grid">
       <div class="exp-left reveal">
@@ -123,7 +136,7 @@
     </div>
   </section>
 
-  <!-- MAP SECTION -->
+  <!-- 5. WORLD MAP SECTION -->
   <section id="map-section">
     <div class="map-container-wrapper">
       <div class="map-label-row">
@@ -162,7 +175,7 @@
     </div>
   </div>
 
-  <!-- EDUCATION -->
+  <!-- 6. EDUCATION -->
   <section id="education">
     <div class="section-eyebrow reveal">Background</div>
     <h2 class="section-title reveal reveal-delay-1">Education</h2>
@@ -182,7 +195,7 @@
     </div>
   </section>
 
-  <!-- RESUME CTA -->
+  <!-- 7. RESUME CTA -->
   <section id="resume-cta">
     <div class="cta-super reveal">Let's Build Something</div>
     <h2 class="cta-heading reveal reveal-delay-1">Building<br />for <em>fun!</em></h2>
@@ -193,7 +206,7 @@
     </div>
   </section>
 
-  <!-- FOOTER -->
+  <!-- 8. FOOTER -->
   <footer>
     <div class="footer-copy">© 2026 Nicholas Yap</div>
     <div class="footer-links">

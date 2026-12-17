@@ -1,10 +1,18 @@
 /* ── PORTFOLIO CONTENT DATA ──
-   Single source of truth for projects, experience timeline entries, and map locations.
-   Add or edit entries here to automatically update cards, tabs, panels, and modals. */
+   Single source of truth for discipline filters, projects, experience entries, and map locations. */
+
+export const DISCIPLINES = [
+  'ALL',
+  'ROBOTICS',
+  'AEROSPACE',
+  'CONTROLS',
+  'SOFT ROBOTICS',
+];
 
 export const PROJECTS = [
   {
     id: 'grass',
+    disciplines: ['ROBOTICS', 'CONTROLS'],
     title: 'Self-Balancing Wheeled Bipedal Robot',
     cardSubtitle: 'Prototype: Grass | MECH 421/423 Final Project',
     cardPreview: 'Bipedal self-balancing robot featuring cascaded PID control, dual-core ESP32, and wireless BLE control.',
@@ -76,6 +84,7 @@ export const PROJECTS = [
   },
   {
     id: 'sensors',
+    disciplines: ['CONTROLS'],
     title: 'Weight Scale & NTC Temperature Sensor',
     cardSubtitle: 'Sensor Calibration & UI | MECH 421 Lab',
     cardPreview: 'Precision temperature sensor and weight scale calibrated using an MSP430FR5739 and custom C# WinForms UI.',
@@ -115,6 +124,7 @@ export const PROJECTS = [
   },
   {
     id: 'bullet',
+    disciplines: ['CONTROLS'],
     title: 'Bullet Hell Game: The Game of Many Pews',
     cardSubtitle: 'Interactive C# WinForms Project',
     cardPreview: 'Bullet hell arcade game utilizing an accelerometer-enabled MSP430FR5739 microcontroller as a physical handheld controller.',
@@ -138,6 +148,7 @@ export const PROJECTS = [
   },
   {
     id: 'capstone',
+    disciplines: ['ROBOTICS', 'AEROSPACE'],
     title: 'Trash Retrieval Drone Capstone',
     cardTitle: 'Trash Retrieval Drone',
     cardSubtitle: 'Mechatronics Capstone Project',
@@ -209,6 +220,7 @@ export const PROJECTS = [
   },
   {
     id: 'smalldrone',
+    disciplines: ['AEROSPACE', 'ROBOTICS'],
     title: 'Smaller Litter Drone',
     cardSubtitle: 'Downscaled Trash Retrieval Drone',
     cardPreview: 'Downscaled iteration of the Trash Retrieval Drone to evaluate weight ratios and test aerodynamic downwash boundaries.',
@@ -249,6 +261,7 @@ export const PROJECTS = [
   },
   {
     id: 'octopus',
+    disciplines: ['SOFT ROBOTICS', 'ROBOTICS'],
     title: 'Octopus Claw',
     cardSubtitle: 'Soft Robotics Research & Testing',
     cardPreview: 'Mechanically actuated soft gripper designed around logarithmic spirals for adaptive, gentle object grasping.',
@@ -296,6 +309,7 @@ export const PROJECTS = [
   },
   {
     id: 'gantry',
+    disciplines: ['CONTROLS', 'ROBOTICS'],
     title: 'Stepper Motor 2-Axis Gantry',
     cardSubtitle: 'MECH 421/423 Lab Project',
     cardPreview: 'Custom 2-Axis gantry built completely from scratch—from hand-soldered PCBs to motor firmware and control software.',
@@ -346,6 +360,7 @@ export const PROJECTS = [
   },
   {
     id: 'pms',
+    disciplines: ['ROBOTICS'],
     title: 'HATCH Senior Design Competition: Propulsive Mechanical Spanner (PMS)',
     cardTitle: 'HATCH Senior Design Competition: PMS',
     cardSubtitle: '30-Hr VEX Robotics Design Challenge',

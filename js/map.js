@@ -2,8 +2,29 @@
 
 export function initMap(locations) {
   const LIVED_DOT_R = 8, VISITED_DOT_R = 5.5, STEM_H_LIVED = 22, STEM_H_VISITED = 16;
-  const TEAL = '#2a8fa6', GOLD = '#c48c2a', GOLD_LIGHT = '#d4a043', WHITE = '#eef0f4';
-  const BG = 'rgba(14,17,24,0.94)', BORDER = '#243048', MUTED = '#9aa3b8';
+
+  function getThemeColors() {
+    const styles = getComputedStyle(document.documentElement);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'd2';
+    return {
+      livedCol:      isDark ? '#d49b35' : '#b52b3b',
+      visitedCol:    isDark ? '#2a8fa6' : '#0e6b7e',
+      labelLived:    isDark ? '#e3ae4b' : '#b52b3b',
+      labelVisited:  isDark ? '#4db6cc' : '#0e6b7e',
+      strokeWhite:   styles.getPropertyValue('--surface').trim() || '#faf6f0',
+      tooltipTitle:  styles.getPropertyValue('--white').trim() || '#1a1715',
+      tooltipMuted:  styles.getPropertyValue('--muted').trim() || '#675f56',
+      pillBg:        styles.getPropertyValue('--surface').trim() || '#faf6f0',
+      pillBorder:    styles.getPropertyValue('--border').trim() || '#d3c7b4',
+      canvasBg:      styles.getPropertyValue('--map-canvas-bg').trim() || '#ebe3d5',
+      countryFill:   styles.getPropertyValue('--map-country-fill').trim() || '#dcd1be',
+      countryStroke: styles.getPropertyValue('--map-country-stroke').trim() || '#b9ab94',
+      borderStroke:  styles.getPropertyValue('--map-border-stroke').trim() || '#9f8f76',
+      dotGrid:       styles.getPropertyValue('--map-dot-grid').trim() || 'rgba(14,107,126,0.24)',
+    };
+  }
+
+  let palette = getThemeColors();
 
   const livedN   = locations.filter(l => l.type === 'lived').length;
   const visitedN = locations.filter(l => l.type === 'visited').length;
@@ -30,11 +51,11 @@ export function initMap(locations) {
 
   const W = outer.clientWidth || 860, H = outer.clientHeight || 480;
   const svg = d3.select(svgEl).attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
-  svg.append('rect').attr('width', W).attr('height', H).attr('fill', '#080d12');
+  const bgRect = svg.append('rect').attr('width', W).attr('height', H).attr('fill', palette.canvasBg);
 
   const defs = svg.append('defs');
   const pat  = defs.append('pattern').attr('id', 'pg').attr('width', 22).attr('height', 22).attr('patternUnits', 'userSpaceOnUse');
-  pat.append('circle').attr('cx', 1).attr('cy', 1).attr('r', 0.85).attr('fill', 'rgba(42,143,166,0.2)');
+  const gridCircle = pat.append('circle').attr('cx', 1).attr('cy', 1).attr('r', 0.85).attr('fill', palette.dotGrid);
   svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'url(#pg)').attr('opacity', 0.9);
 
   const mapG       = svg.append('g').attr('class', 'map-g');
@@ -78,6 +99,28 @@ export function initMap(locations) {
   document.getElementById('mapZoomOut')?.addEventListener('click', () => d3.select(svgEl).transition().duration(300).call(zoomBehaviour.scaleBy, 0.625));
   document.getElementById('mapReset')?.addEventListener('click',   () => d3.select(svgEl).transition().duration(420).call(zoomBehaviour.transform, d3.zoomIdentity));
 
+  function applyThemeToMap() {
+    palette = getThemeColors();
+    bgRect.attr('fill', palette.canvasBg);
+    gridCircle.attr('fill', palette.dotGrid);
+    mapG.selectAll('.countries path')
+      .attr('fill', palette.countryFill)
+      .attr('stroke', palette.countryStroke);
+    mapG.selectAll('.country-borders').attr('stroke', palette.borderStroke);
+    mapG.selectAll('.pin-group').each(function () {
+      const isLived = this.getAttribute('data-type') === 'lived';
+      const dotCol = isLived ? palette.livedCol : palette.visitedCol;
+      const lblCol = isLived ? palette.labelLived : palette.labelVisited;
+      d3.select(this).select('.pulse-ring').attr('stroke', dotCol);
+      d3.select(this).select('line').attr('stroke', dotCol);
+      d3.select(this).select('.pin-dot-circle').attr('fill', dotCol).attr('stroke', palette.strokeWhite);
+      d3.select(this).select('.pin-label rect').attr('fill', palette.pillBg).attr('stroke', palette.pillBorder);
+      d3.select(this).select('.pin-label text').attr('fill', lblCol);
+    });
+  }
+
+  document.addEventListener('portfolio:themechange', applyThemeToMap);
+
   function drawPins() {
     const LABEL_ZOOM_THRESHOLD = 6;
     const visitedG = mapG.append('g').attr('class', 'pins-layer-visited');
@@ -90,11 +133,12 @@ export function initMap(locations) {
       const isLived  = loc.type === 'lived';
       const dotR     = isLived ? LIVED_DOT_R : VISITED_DOT_R;
       const stemH    = isLived ? STEM_H_LIVED : STEM_H_VISITED;
-      const dotCol   = isLived ? TEAL : GOLD;
-      const labelCol = isLived ? TEAL : GOLD_LIGHT;
+      const dotCol   = isLived ? palette.livedCol : palette.visitedCol;
+      const labelCol = isLived ? palette.labelLived : palette.labelVisited;
 
       const g = parentG.append('g')
         .attr('class', 'pin-group')
+        .attr('data-type', loc.type)
         .attr('data-px', px)
         .attr('data-py', py)
         .attr('transform', `translate(${px},${py})`)
@@ -114,7 +158,7 @@ export function initMap(locations) {
 
       g.append('circle')
         .attr('class', 'pin-dot-circle')
-        .attr('r', dotR).attr('fill', dotCol).attr('stroke', WHITE).attr('stroke-width', isLived ? 2 : 1.5);
+        .attr('r', dotR).attr('fill', dotCol).attr('stroke', palette.strokeWhite).attr('stroke-width', isLived ? 2 : 1.5);
 
       const labelText = loc.name;
       const approxW   = labelText.length * 7.5 + 18;
@@ -126,13 +170,13 @@ export function initMap(locations) {
 
       labelG.append('rect')
         .attr('x', -approxW / 2).attr('y', 0).attr('width', approxW).attr('height', pillH)
-        .attr('rx', 4).attr('fill', BG).attr('stroke', BORDER).attr('stroke-width', 0.8);
+        .attr('rx', 4).attr('fill', palette.pillBg).attr('stroke', palette.pillBorder).attr('stroke-width', 0.8);
 
       labelG.append('text')
         .attr('x', 0).attr('y', pillH / 2 + 1.5)
         .attr('text-anchor', 'middle').attr('dominant-baseline', 'middle')
         .attr('fill', labelCol).attr('font-size', isLived ? '11px' : '9.5px')
-        .attr('font-family', 'Space Mono, monospace').attr('letter-spacing', '0.06em')
+        .attr('font-family', 'IBM Plex Mono, monospace').attr('letter-spacing', '0.06em')
         .text(labelText.toUpperCase());
 
       let rafId = null;
@@ -151,6 +195,9 @@ export function initMap(locations) {
         ring.attr('opacity', 0);
       }
       function showTooltip() {
+        const cur = getThemeColors();
+        const curDot = isLived ? cur.livedCol : cur.visitedCol;
+        const curLbl = isLived ? cur.labelLived : cur.labelVisited;
         const t       = d3.zoomTransform(svgEl);
         const sx      = t.applyX(px), sy = t.applyY(py);
         const svgW    = svgEl.getBoundingClientRect().width, svgH = svgEl.getBoundingClientRect().height;
@@ -158,11 +205,11 @@ export function initMap(locations) {
         const screenY = sy * (svgH / H) - (dotR + stemH) * (1 / t.k) * (svgH / H) - 12;
         tooltip.innerHTML = `
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
-            <div style="width:8px;height:8px;border-radius:50%;background:${dotCol};flex-shrink:0;"></div>
-            <span style="font-size:0.82rem;font-weight:600;color:${WHITE};">${loc.name}</span>
+            <div style="width:8px;height:8px;border-radius:50%;background:${curDot};flex-shrink:0;"></div>
+            <span style="font-size:0.82rem;font-weight:600;color:${cur.tooltipTitle};">${loc.name}</span>
           </div>
-          <div style="font-size:0.62rem;color:${labelCol};font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:5px;">${loc.type}</div>
-          <div style="font-size:0.78rem;color:${MUTED};line-height:1.5;">${loc.note}</div>`;
+          <div style="font-size:0.62rem;color:${curLbl};font-family:var(--font-mono);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:5px;">${loc.type}</div>
+          <div style="font-size:0.78rem;color:${cur.tooltipMuted};line-height:1.5;">${loc.note}</div>`;
         tooltip.style.left    = `${screenX}px`;
         tooltip.style.top     = `${screenY}px`;
         tooltip.style.opacity = '1';
@@ -206,9 +253,9 @@ export function initMap(locations) {
       const borders   = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
       mapG.append('g').attr('class', 'countries').selectAll('path')
         .data(countries.features).enter().append('path')
-        .attr('d', pathGen).attr('fill', '#1b2133').attr('stroke', '#243048').attr('stroke-width', 0.4);
-      mapG.append('path').datum(borders).attr('d', pathGen)
-        .attr('fill', 'none').attr('stroke', '#2a3858').attr('stroke-width', 0.25);
+        .attr('d', pathGen).attr('fill', palette.countryFill).attr('stroke', palette.countryStroke).attr('stroke-width', 0.4);
+      mapG.append('path').datum(borders).attr('class', 'country-borders').attr('d', pathGen)
+        .attr('fill', 'none').attr('stroke', palette.borderStroke).attr('stroke-width', 0.25);
       drawPins();
     })
     .catch(() => drawPins());
