@@ -1,343 +1,289 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="l5-light">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio | Nicholas Yap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/format.css" />
   <link rel="stylesheet" href="styles/interactables.css" />
 </head>
 <body>
-
-<div class="page-wrapper">
-
-  <!-- KEYBOARD SHORTCUT TOAST -->
-  <div id="shortcut-toast">
-    Press <kbd>1</kbd>–<kbd>5</kbd> to jump sections &nbsp;·&nbsp; <kbd>R</kbd> for Resume &nbsp;·&nbsp; <kbd>Esc</kbd> to top
-  </div>
-
-  <!-- FLOATING PILL NAV (NO NY BADGE) -->
-  <div class="nav-wrap">
-    <nav class="floating-nav" id="main-nav" aria-label="Primary navigation">
+  <div class="page-wrapper">
+    <!-- FLOATING PILL NAV -->
+    <nav id="main-nav" aria-label="Primary navigation">
       <a class="nav-brand" href="#hero">Nicholas Yap</a>
       <ul class="nav-links">
-        <li><a href="#projects"    data-section="projects">Work</a></li>
-        <li><a href="#about"       data-section="about">About</a></li>
-        <li><a href="#experience"  data-section="experience">Experience</a></li>
+        <li><a href="#projects" data-section="projects">Work</a></li>
+        <li><a href="#about" data-section="about">About</a></li>
+        <li><a href="#experience" data-section="experience">Experience</a></li>
         <li><a href="#map-section" data-section="map-section">Map</a></li>
-        <li><a href="#education"   data-section="education">Education</a></li>
+        <li><a href="#education" data-section="education">Education</a></li>
       </ul>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between L5 Light and D2 Dark theme">
-        <span class="status-dot"></span>
-        <span id="theme-label">L5 Light</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle Light and Dark theme">
+        <span class="theme-dot" aria-hidden="true"></span>
+        <span id="theme-label">Light</span>
       </button>
     </nav>
-  </div>
 
-  <!-- HERO -->
-  <section id="hero">
-    <div class="hero-content">
-      <div class="hero-left">
-        <div class="hero-badge"><span class="status-dot"></span> Available for Opportunities</div>
-        <h1 class="hero-headline">
-          Mechanical Engineering Graduate in <em>Mechatronics</em>.
-        </h1>
-      </div>
-      <div class="hero-right">
-        <p class="hero-bio">
-          Hello and welcome!<br>I’m a Mechatronics Engineer who went from snapping together LEGOs to designing self-balancing robots. Feel free to explore my work and get to know me better.
-        </p>
-        <div class="hero-btn-row">
-          <a class="btn-primary" href="#projects">
-            <span class="arrow">↓</span>
-            Explore Projects
-          </a>
-          <a class="btn-secondary" href="#about">Get to know me →</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="hero-bench-row">
-      <div class="hero-nameplate">
-        <div class="hero-nameplate-label">INDEX 00 · IDENTITY</div>
-        <div class="hero-nameplate-text">Nicholas Yap</div>
-      </div>
-      <figure class="bench-photo-card">
-        <div class="media-slot">
-          <img src="images/aboutme-00.jpg" alt="Nicholas Yap hardware and bench preview" loading="eager" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-missing')" />
-          <div class="media-fallback">
-            <span class="media-fallback-title">PLACEHOLDER ASSET</span>
-            <code class="media-fallback-path">images/aboutme-00.jpg</code>
+    <!-- HERO -->
+    <section id="hero">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="hero-pill">
+            <span class="hero-pill-dot"></span>
+            AVAILABLE FOR OPPORTUNITIES
+          </div>
+          <h1 class="hero-title">Mechanical Engineering<br /><em>Graduate</em></h1>
+          <p class="hero-subtitle">SPECIALIZED IN MECHATRONICS, CONTROLS &amp; RAPID PROTOTYPING</p>
+          <div class="hero-name">Nicholas Yap</div>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#projects">Explore Builds →</a>
+            <a class="btn-secondary" href="#about">About Me</a>
           </div>
         </div>
-        <figcaption class="bench-caption">
-          <span>FIG 01 · BENCH PREVIEW</span>
-          <span>A+D+E</span>
-        </figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- FILTERED PROJECT INDEX (Rendered dynamically from data/portfolio-data.js) -->
-  <section id="projects">
-    <div class="projects-header">
-      <div>
-        <div class="section-eyebrow reveal">01 / Portfolio Index</div>
-        <h2 class="section-title reveal reveal-delay-1">Featured <em>Projects</em></h2>
+        <div class="hero-media">
+          <img src="images/aboutme-01.jpeg" alt="Nicholas Yap engineering workspace" loading="eager" decoding="async" />
+        </div>
       </div>
-      <div class="filter-bar reveal reveal-delay-2" id="project-filter-bar" role="group" aria-label="Filter projects by discipline"></div>
-    </div>
+    </section>
 
-    <div class="bento-grid" id="projects-grid"></div>
-  </section>
+    <!-- FEATURED BUILDS (JS-RENDERED) -->
+    <section id="projects" class="bench-section">
+      <div class="projects-header">
+        <div>
+          <div class="section-eyebrow">PROJECT INDEX // FILTER BY DISCIPLINE</div>
+          <h2 class="section-title">Featured Builds</h2>
+        </div>
+        <div class="filter-bar" id="project-filters" role="tablist" aria-label="Filter projects by discipline">
+          <button class="filter-btn active" data-filter="ALL" type="button">ALL</button>
+          <button class="filter-btn" data-filter="ROBOTICS" type="button">ROBOTICS</button>
+          <button class="filter-btn" data-filter="AEROSPACE" type="button">AEROSPACE</button>
+          <button class="filter-btn" data-filter="CONTROLS" type="button">CONTROLS</button>
+          <button class="filter-btn" data-filter="SOFT ROBOTICS" type="button">SOFT ROBOTICS</button>
+        </div>
+      </div>
+      <div class="projects-grid" id="projects-grid"></div>
+    </section>
 
-  <!-- ABOUT (PORTRAIT & MINI-BIO) -->
-  <section id="about">
-    <div class="about-grid">
-      <div class="about-images reveal reveal-delay-1">
-        <figure class="bench-photo-card">
-          <div class="media-slot">
-            <img src="images/aboutme-00.jpg" alt="Portrait of Nicholas Yap" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-missing')" />
-            <div class="media-fallback">
-              <span class="media-fallback-title">PORTRAIT PLACEHOLDER</span>
-              <code class="media-fallback-path">images/aboutme-00.jpg</code>
-            </div>
+    <!-- ABOUT -->
+    <section id="about" class="bench-section">
+      <div class="about-grid">
+        <div class="about-copy">
+          <div class="section-eyebrow">02 / BACKGROUND</div>
+          <h2 class="section-title">A Little About <em>Me</em></h2>
+          <p class="body-text">
+            I'm a Mechatronics Engineering graduate driven by my love for "cool tech" and have a habit of throwing myself headfirst into the chaos of mechanical design and complex, integrated systems. I thrive in the trenches of development and persistent iteration, whether that means tuning a PID controller at 2am or CADing a chassis that has to survive a dozen falls.
+          </p>
+          <p class="body-text">
+            Off the clock, you can find me unwinding with some fast-paced badminton rallies, diving into video games, or satisfying my inner foodie and love for exploration throughout my travels.
+          </p>
+          <div class="chip-row">
+            <span class="chip">Mechatronics Engineering</span>
+            <span class="chip">3D CAD &amp; Design</span>
+            <span class="chip">Embedded Firmware</span>
+            <span class="chip">Rapid Prototyping</span>
           </div>
-          <figcaption class="bench-caption">
-            <span>FIG 02 · PORTRAIT &amp; MINI-BIO</span>
-            <span>IMAGES/ABOUTME-00.JPG</span>
-          </figcaption>
-        </figure>
-      </div>
-      <div class="about-left">
-        <div class="section-eyebrow reveal">02 / About</div>
-        <h2 class="section-title reveal reveal-delay-1">A Little <em>About Me</em></h2>
-        <p class="about-body reveal reveal-delay-2">
-          I'm a Mechatronics Engineering graduate driven by my love for "cool tech" and have a habit of throwing myself headfirst into the chaos of mechanical design and complex, integrated systems. I thrive in the trenches of development and persistent iteration, whether that means tuning a PID controller at 2am or CADing a chassis that has to survive a dozen falls.<br><br>Off the clock, you can find me unwinding with some fast-paced badminton rallies, diving into video games, or satisfying my inner foodie and love for exploration throughout my travels.
-        </p>
-        <div class="about-chips reveal reveal-delay-3">
-          <div class="chip"><span class="chip-dot"></span> Mechatronics Engineering</div>
-          <div class="chip"><span class="chip-dot"></span> 3D CAD &amp; Design</div>
-          <div class="chip"><span class="chip-dot"></span> Embedded Firmware</div>
-          <div class="chip"><span class="chip-dot"></span> Prototyping</div>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#resume-cta">Get in Touch →</a>
+            <a class="btn-secondary" href="files/Nicholas-Yap-Resume-2026.pdf" target="_blank" rel="noopener noreferrer">Download Resume ↓</a>
+          </div>
         </div>
-        <div class="about-cta reveal reveal-delay-4">
-          <a class="btn-primary" href="#experience">Experience →</a>
-          <a class="btn-secondary" href="#resume-cta">Get in Touch</a>
+        <div class="about-portrait-wrap">
+          <div class="about-portrait">
+            <img src="images/aboutme-00.jpg" alt="Portrait of Nicholas Yap" loading="lazy" decoding="async" />
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- EXPERIENCE (Rendered dynamically from data/portfolio-data.js) -->
-  <section id="experience">
-    <div class="exp-grid">
-      <div class="exp-left reveal">
-        <div class="section-eyebrow">03 / Career</div>
-        <h2 class="section-title">Experience</h2>
-        <div class="exp-tabs" id="exp-tabs" role="tablist"></div>
+    <!-- EXPERIENCE (JS-RENDERED) -->
+    <section id="experience" class="bench-section">
+      <div class="section-eyebrow">03 / CAREER</div>
+      <h2 class="section-title">Experience</h2>
+      <div class="exp-layout">
+        <div class="exp-tabs" id="exp-tabs" role="tablist" aria-label="Experience timeline"></div>
+        <div class="exp-panels" id="exp-panels"></div>
       </div>
+    </section>
 
-      <div class="exp-content-area reveal reveal-delay-1" id="exp-panels"></div>
-    </div>
-  </section>
-
-  <!-- MAP SECTION -->
-  <section id="map-section">
-    <div class="map-container-wrapper">
-      <div class="map-label-row">
-        <div class="section-eyebrow reveal" style="justify-content: center; margin-bottom: 8px;">04 / Global Perspective</div>
-        <h2 class="map-heading reveal">Places I've Lived &amp; <em>Explored</em></h2>
-        <div class="map-sub">SCROLL TO ZOOM &nbsp;·&nbsp; DRAG TO PAN &nbsp;·&nbsp; HOVER PINS FOR DETAILS</div>
+    <!-- WORLD MAP -->
+    <section id="map-section" class="bench-section">
+      <div class="map-header">
+        <div class="section-eyebrow">04 / GLOBAL PERSPECTIVE</div>
+        <h2 class="section-title">Places I've Lived &amp; <em>Explored</em></h2>
+        <div class="map-sub">SCROLL TO ZOOM · DRAG TO PAN · HOVER PINS FOR DETAILS</div>
       </div>
-      <div class="map-outer" id="mapOuter">
-        <svg id="map-d3-svg"></svg>
-        <div id="map-tooltip"></div>
-        <div class="map-controls">
-          <button class="map-btn" id="mapZoomIn"  title="Zoom in">+</button>
-          <button class="map-btn" id="mapZoomOut" title="Zoom out">−</button>
-          <button class="map-btn" id="mapReset"   title="Reset view" style="font-size:1rem;">↺</button>
+      <div class="map-card">
+        <div class="map-outer" id="mapOuter">
+          <svg id="map-d3-svg"></svg>
+          <div id="map-tooltip"></div>
+          <div class="map-status">
+            <span class="map-status-dot"></span>
+            <span id="map-loc-count">7 LIVED · 98 VISITED</span>
+          </div>
+          <div class="map-controls">
+            <button class="map-btn" id="mapZoomIn" type="button" title="Zoom in">+</button>
+            <button class="map-btn" id="mapZoomOut" type="button" title="Zoom out">−</button>
+            <button class="map-btn" id="mapReset" type="button" title="Reset view">↺</button>
+          </div>
+          <div class="map-legend">
+            <div class="map-legend-item"><span class="legend-dot lived"></span>LIVED</div>
+            <div class="map-legend-item"><span class="legend-dot visited"></span>VISITED</div>
+          </div>
+          <div class="map-zoom-label" id="mapZoomLabel">ZOOM 1.0×</div>
         </div>
-        <div class="map-status">
-          <span class="map-status-dot"></span>
-          <span id="map-loc-count">7 LOCATIONS</span>
-        </div>
-        <div class="map-legend">
-          <div class="map-legend-item"><span class="legend-dot-lived"></span>LIVED</div>
-          <div class="map-legend-item"><span class="legend-dot-visited"></span>VISITED</div>
-        </div>
-        <div class="map-zoom-label" id="mapZoomLabel">ZOOM 1.0×</div>
       </div>
-    </div>
-  </section>
+      <div class="loc-ticker-wrap" aria-hidden="true">
+        <div class="loc-ticker-row">
+          <div class="loc-ticker-track lived-track" id="locTickerLived"></div>
+        </div>
+        <div class="loc-ticker-row">
+          <div class="loc-ticker-track visited-track" id="locTickerVisited"></div>
+        </div>
+      </div>
+    </section>
 
-  <!-- LOCATION TICKER -->
-  <div class="loc-ticker-wrap" aria-hidden="true">
-    <div class="loc-ticker-row" style="position:relative;">
-      <div class="loc-ticker-track lived-track" id="locTickerLived"></div>
-    </div>
-    <div class="loc-ticker-row" style="position:relative;">
-      <div class="loc-ticker-track visited-track" id="locTickerVisited"></div>
-    </div>
+    <!-- EDUCATION -->
+    <section id="education" class="bench-section">
+      <div class="section-eyebrow">05 / ACADEMICS</div>
+      <h2 class="section-title">Education</h2>
+      <div class="edu-grid">
+        <article class="edu-card">
+          <div class="edu-icon">🎓</div>
+          <h3 class="edu-degree">BASc, Mechanical Engineering - Mechatronics Specialization</h3>
+          <div class="edu-school">University of British Columbia</div>
+          <div class="edu-year">2021 – 2026 · CGPA 87.6% · Graduated with Distinction</div>
+        </article>
+        <article class="edu-card">
+          <div class="edu-icon">⚙️</div>
+          <h3 class="edu-degree">IB Diploma Programme</h3>
+          <div class="edu-school">International Baccalaureate</div>
+          <div class="edu-year">2019 – 2021 · Biology HL, Global Politics HL, English Literature HL</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- RESUME CTA -->
+    <section id="resume-cta" class="bench-section cta-section">
+      <div class="section-eyebrow">LET'S BUILD SOMETHING</div>
+      <h2 class="cta-heading">Building for <em>fun!</em></h2>
+      <p class="body-text cta-sub">Whether you're hiring, collaborating, or just exploring cool engineering problems, feel free to reach out.</p>
+      <div class="hero-actions cta-actions">
+        <a class="btn-primary" href="files/Nicholas-Yap-Resume-2026.pdf" target="_blank" rel="noopener noreferrer">↓ Download Resume</a>
+        <a class="btn-secondary" href="mailto:nicholas.yap28@gmail.com">Get in Touch →</a>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-copy">© 2026 Nicholas Yap</div>
+      <div class="footer-links">
+        <a href="https://github.com/Yuuki-NY" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/nicholas-yap28" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:nicholas.yap28@gmail.com">Email</a>
+      </div>
+    </footer>
   </div>
 
-  <!-- EDUCATION -->
-  <section id="education">
-    <div class="section-eyebrow reveal">05 / Background</div>
-    <h2 class="section-title reveal reveal-delay-1">Education</h2>
-    <div class="edu-grid">
-      <div class="edu-card reveal reveal-delay-1">
-        <div class="edu-icon">🎓</div>
-        <div class="edu-degree">BASc, Mechanical Engineering - Mechatronics Specialization</div>
-        <div class="edu-school">University of British Columbia</div>
-        <div class="edu-year">2021 to 2026: CGPA = 87.6% | Graduated with Distinction</div>
+  <!-- PROJECT MODAL (SCREENSHOT 4 LAYOUT + LEFT-ALIGNED DATE / MEMBERS / ROLE) -->
+  <div id="project-modal-backdrop" aria-hidden="true"></div>
+  <div id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text" tabindex="-1">
+    <div class="modal-hero" id="modal-hero">
+      <div class="modal-hero-bg" id="modal-hero-bg"></div>
+      <div class="modal-hero-gradient"></div>
+      <div class="modal-hero-tag">
+        <span class="modal-hero-tag-dot"></span>
+        <span id="modal-tag-text"></span>
       </div>
-      <div class="edu-card reveal reveal-delay-2">
-        <div class="edu-icon">⚙️</div>
-        <div class="edu-degree">IB Diploma Programme</div>
-        <div class="edu-school">International Baccalaureate</div>
-        <div class="edu-year">2019 to 2021: Biology HL, Global Politics HL, English Literature HL</div>
-      </div>
+      <button class="modal-close" id="modal-close-btn" type="button" aria-label="Close modal">✕</button>
     </div>
-  </section>
 
-  <!-- RESUME CTA -->
-  <section id="resume-cta">
-    <div class="cta-super reveal">Let's Build Something</div>
-    <h2 class="cta-heading reveal reveal-delay-1">Building<br />for <em>fun!</em></h2>
-    <p class="cta-sub reveal reveal-delay-2">Whether you're hiring, collaborating, or just exploring cool engineering problems, feel free to reach out.</p>
-    <div class="cta-row reveal reveal-delay-3">
-      <a class="btn-resume" id="resumeBtn" href="files/Nicholas-Yap-Resume-2026.pdf" target="_blank">↓ Download Resume</a>
-      <a class="btn-secondary" href="mailto:nicholas.yap28@gmail.com" target="_blank">Get in Touch →</a>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <div class="footer-copy">© 2026 Nicholas Yap</div>
-    <div class="footer-links">
-      <a href="https://github.com/Yuuki-NY" target="_blank">GitHub</a>
-      <a href="https://www.linkedin.com/in/nicholas-yap28" target="_blank">LinkedIn</a>
-      <a href="mailto:nicholas.yap28@gmail.com" target="_blank">Email</a>
-    </div>
-  </footer>
-
-</div><!-- END .page-wrapper -->
-
-<!-- PROJECT MODAL BACKDROP -->
-<div id="project-modal-backdrop" aria-hidden="true"></div>
-
-<!-- PROJECT MODAL -->
-<div id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text" tabindex="-1">
-  <div class="modal-handle"></div>
-
-  <div class="modal-hero" id="modal-hero">
-    <div class="modal-hero-bg" id="modal-hero-bg"></div>
-    <div class="modal-hero-gradient"></div>
-    <div class="modal-hero-tag" id="modal-hero-tag">
-      <span class="modal-hero-tag-dot"></span>
-      <span id="modal-tag-text"></span>
-    </div>
-  </div>
-
-  <button class="modal-close" id="modal-close-btn" aria-label="Close">✕</button>
-
-  <div class="modal-body">
-    <div class="modal-header">
-      <div class="modal-title-block">
+    <div class="modal-body">
+      <div class="modal-header">
         <h2 class="modal-title" id="modal-title-text"></h2>
-        <div class="modal-year" id="modal-year"></div>
+        <div class="modal-meta-stack" id="modal-meta"></div>
       </div>
-      <div class="modal-action-row" id="modal-action-row"></div>
-    </div>
 
-    <div class="modal-divider"></div>
-
-    <div class="modal-meta" id="modal-meta" style="display:none;"></div>
-
-    <div class="modal-section-label">Overview</div>
-    <p class="modal-text" id="modal-overview"></p>
-
-    <div class="modal-section-label">Motivation</div>
-    <p class="modal-text" id="modal-motivation"></p>
-
-    <div id="modal-extra-sections"></div>
-
-    <!-- STL 3D VIEWER -->
-    <div id="modal-stl-wrap" style="display:none;">
       <div class="modal-divider"></div>
-      <div class="modal-section-label">3D Model</div>
-      <div class="stl-viewer" id="stl-viewer-container">
-        <canvas id="stl-canvas"></canvas>
-        <div class="stl-viewer__overlay" id="stl-overlay">
-          <div class="stl-viewer__spinner"></div>
-          <div class="stl-viewer__overlay-text">Loading model…</div>
+
+      <div class="modal-section-label">Overview</div>
+      <p class="modal-text" id="modal-overview"></p>
+
+      <div class="modal-section-label">Motivation</div>
+      <p class="modal-text" id="modal-motivation"></p>
+
+      <div id="modal-stl-wrap" style="display:none;">
+        <div class="modal-divider"></div>
+        <div class="modal-section-label">3D Model</div>
+        <div class="stl-viewer" id="stl-viewer-container">
+          <canvas id="stl-canvas"></canvas>
+          <div class="stl-viewer__overlay" id="stl-overlay">
+            <div class="stl-viewer__spinner"></div>
+            <div class="stl-viewer__overlay-text">Loading model…</div>
+          </div>
+          <div class="stl-viewer__controls" id="stl-controls" style="display:none;">
+            <button class="stl-viewer__btn" id="stl-btn-reset" type="button" title="Reset view">⊙</button>
+            <button class="stl-viewer__btn" id="stl-btn-wire" type="button" title="Wireframe">⬡</button>
+            <button class="stl-viewer__btn" id="stl-btn-flat" type="button" title="Flat shading">◈</button>
+          </div>
+          <div class="stl-viewer__info" id="stl-info" style="display:none;"></div>
+          <div class="stl-viewer__hint" id="stl-hint" style="display:none;">Drag · Scroll · Right-drag pan</div>
         </div>
-        <div class="stl-viewer__controls" id="stl-controls" style="display:none;">
-          <button class="stl-viewer__btn" id="stl-btn-reset" title="Reset view">⊙</button>
-          <button class="stl-viewer__btn" id="stl-btn-wire"  title="Wireframe">⬡</button>
-          <button class="stl-viewer__btn" id="stl-btn-flat"  title="Flat shading">◈</button>
-        </div>
-        <div class="stl-viewer__info" id="stl-info" style="display:none;"></div>
-        <div class="stl-viewer__hint" id="stl-hint" style="display:none;">Drag · Scroll · Right-drag pan</div>
+      </div>
+
+      <div id="modal-images-wrap" style="display:none;">
+        <div class="modal-divider"></div>
+        <div class="modal-section-label">Gallery</div>
+        <div class="modal-images" id="modal-images"></div>
+      </div>
+
+      <div id="modal-video-wrap" style="display:none;">
+        <div class="modal-divider"></div>
+        <div class="modal-section-label">Demo</div>
+        <div class="modal-video" id="modal-video"></div>
+      </div>
+
+      <div id="modal-extra-sections"></div>
+
+      <div class="modal-divider"></div>
+
+      <div id="modal-tags-wrap" style="display:none;">
+        <div class="modal-section-label">Tech Stack</div>
+        <div class="modal-tags" id="modal-tags"></div>
+      </div>
+
+      <div id="modal-links-wrap" style="display:none; margin-top:20px;">
+        <div class="modal-section-label">Links</div>
+        <div class="modal-links" id="modal-links"></div>
       </div>
     </div>
+  </div>
 
-    <div id="modal-images-wrap" style="display:none;">
-      <div class="modal-section-label">Gallery</div>
-      <div class="modal-images" id="modal-images"></div>
-    </div>
-
-    <div id="modal-video-wrap" style="display:none;">
-      <div class="modal-section-label">Demo</div>
-      <div class="modal-video" id="modal-video"></div>
-    </div>
-
-    <div class="modal-divider"></div>
-
-    <div id="modal-tags-wrap" style="display:none;">
-      <div class="modal-section-label">Tech Stack</div>
-      <div class="modal-tags" id="modal-tags"></div>
-      <div style="height:20px;"></div>
-    </div>
-
-    <div id="modal-links-wrap" style="display:none;">
-      <div class="modal-section-label">Links</div>
-      <div class="modal-links" id="modal-links"></div>
+  <!-- LIGHTBOX (FIXED BOTTOM ARROWS) -->
+  <div id="modal-lightbox" role="dialog" aria-modal="true" aria-label="Image lightbox">
+    <div class="lb-img-wrap">
+      <button class="lb-close" id="lb-close" type="button" aria-label="Close lightbox">✕</button>
+      <img id="lb-img" src="" alt="" style="display:none;" />
+      <div id="lb-placeholder" style="display:none;">
+        <span style="font-size:2rem;opacity:0.5;">🖼</span>
+        <span id="lb-ph-label"></span>
+      </div>
+      <div class="lb-caption" id="lb-caption"></div>
+      <div class="lb-nav">
+        <button class="lb-nav-btn" id="lb-prev" type="button" aria-label="Previous image">‹</button>
+        <div class="lb-counter" id="lb-counter">1 / 1</div>
+        <button class="lb-nav-btn" id="lb-next" type="button" aria-label="Next image">›</button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- LIGHTBOX -->
-<div id="modal-lightbox" role="dialog" aria-modal="true" aria-label="Image lightbox">
-  <div class="lb-img-wrap">
-    <button class="lb-close" id="lb-close" aria-label="Close lightbox">✕</button>
-    <img id="lb-img" src="" alt="" style="display:none;" />
-
-    <div id="lb-placeholder" style="display:none;">
-      <div style="font-size:2.5rem; opacity:0.5;">🖼</div>
-      <div id="lb-ph-label" style="font-family:var(--font-mono); font-size:0.8rem; letter-spacing:0.08em;"></div>
-    </div>
-
-    <div class="lb-caption" id="lb-caption"></div>
-    <div class="lb-nav">
-      <button class="lb-nav-btn" id="lb-prev" aria-label="Previous image">‹</button>
-      <div class="lb-counter" id="lb-counter">1 / 1</div>
-      <button class="lb-nav-btn" id="lb-next" aria-label="Next image">›</button>
-    </div>
-  </div>
-</div>
-
-<!-- External Libraries -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-<!-- Modular ES Module Entry Point -->
-<script type="module" src="js/main.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="data/portfolio-data.js"></script>
+  <script src="js/interactables.js"></script>
 </body>
 </html>
